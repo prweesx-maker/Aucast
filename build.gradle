@@ -1,0 +1,48 @@
+// Build one Minecraft version at a time: gradle build -Pmc=26.2
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.20-SNAPSHOT' apply false
+    id 'net.fabricmc.fabric-loom' version '1.20-SNAPSHOT' apply false
+}
+
+def targets = [
+    '1.21.11': [fabricApi: '0.141.7+1.21.11', gui: 'gui_legacy', compat: 'compat_1_21_11', java: 21, remap: true],
+    '26.1.2' : [fabricApi: '0.155.5+26.1.2', gui: 'gui_new', compat: 'compat_26_1', java: 25, remap: false],
+    '26.2'   : [fabricApi: '0.161.2+26.2', gui: 'gui_new', compat: 'compat_26_2', java: 25, remap: false],
+    '26.3'   : [fabricApi: '0.170.0+26.3', gui: 'gui_new', compat: 'compat_26_3', java: 25, remap: false],
+]
+def target = targets[mc]
+if (target == null) throw new GradleException("Unsupported mc=${mc}; use one of ${targets.keySet()}")
+
+apply plugin: target.remap ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+version = "${mod_version}+mc${mc}"
+
+sourceSets {
+    main {
+        java.srcDirs = ['src/common/java', "src/${target.gui}/java", "src/${target.compat}/java"]
+        resources.srcDirs = ['src/common/resources']
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    if (target.remap) {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
+    } else {
+        implementation "net.fabricmc:fabric-loader:${loader_version}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
+    }
+}
+
+processResources {
+    def props = [version: project.version, minecraft: mc]
+    inputs.properties props
+    filesMatching('fabric.mod.json') { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = target.java
+    options.encoding = 'UTF-8'
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "donutcast",
+  "version": "${version}",
+  "name": "DonutCast",
+  "description": "Payment alerts, profit tracker and auctions.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.donutcast.DonutCast"] },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "${minecraft}",
+    "fabric-api": "*"
+  }
+}
