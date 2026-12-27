@@ -1,0 +1,6 @@
+{
+  "donate": { "sounds": ["donutcast:donate"] },
+  "big_spender": { "sounds": ["donutcast:big_spender"] },
+  "legendary": { "sounds": ["donutcast:legendary"] },
+  "mythic": { "sounds": ["donutcast:mythic"] }
+}
