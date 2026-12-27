@@ -4,6 +4,30 @@ plugins {
 
 version = "${mod_version}+mc26.3"
 
+def rootFiles = { String suffix -> projectDir.listFiles().findAll { it.isFile() && it.name.endsWith(suffix) } }
+
+def flatJava = tasks.register('flatJava', Sync) {
+    def sources = rootFiles('.java')
+    if (sources.isEmpty()) throw new GradleException('No .java files found')
+    from sources
+    into layout.buildDirectory.dir('flat/java')
+}
+
+def flatResources = tasks.register('flatResources', Sync) {
+    from file('fabric.mod.json')
+    from(file('sounds.json')) { into 'assets/donutcast' }
+    from(file('en_us.json')) { into 'assets/donutcast/lang' }
+    from(rootFiles('.ogg')) { into 'assets/donutcast/sounds' }
+    into layout.buildDirectory.dir('flat/resources')
+}
+
+sourceSets {
+    main {
+        java.srcDirs = [flatJava]
+        resources.srcDirs = [flatResources]
+    }
+}
+
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'
     implementation "net.fabricmc:fabric-loader:${loader_version}"
